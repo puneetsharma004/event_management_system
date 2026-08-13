@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  COMPLETED
+  CANCELLED
+  ARCHIVED
+}
+
+enum RegistrationStatus {
+  PENDING_PAYMENT
+  PENDING_VERIFICATION
+  FLAGGED_FOR_REVIEW
+  VERIFIED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UPLOADED
+  EXTRACTED
+  FLAGGED
+  APPROVED
+  REJECTED
+}
+
+enum AdminRole {
+  OWNER
+  ADMIN
+  STAFF
+  CHECKIN
+}
+
+enum Decision {
+  APPROVED
+  REJECTED
+  FLAGGED
+}
+
+model Event {
+  id                    String         @id @default(cuid())
+  slug                  String         @unique
+  name                  String
+  description           String
+  bannerUrl             String?
+  startAt               DateTime
+  endAt                 DateTime
+  timeZone              String         @default("Asia/Kolkata")
+  venueName             String
+  venueAddress          String
+  capacity              Int
+  slotsRemaining        Int
+  priceInRupees         Int // Always whole rupees; do not mix units.
+  upiVpa                String?
+  payeeName             String?
+  status                EventStatus    @default(DRAFT)
+  registrationFieldDefs Json?
+  registrations         Registration[]
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+}
+
+model Registration {
+  id                   String             @id @default(cuid())
+  eventId              String
+  event                Event              @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  fullName             String
+  email                String
+  normalizedEmail      String
+  phone                String
+  answers              Json?
+  referenceCode        String             @unique
+  amountExpectedRupees Int
+  status               RegistrationStatus @default(PENDING_PAYMENT)
+  slotHoldExpiresAt    DateTime
+  ticket               Ticket?
+  paymentAttempts      PaymentAttempt[]
+  verificationLogs     VerificationLog[]
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@index([eventId, status])
+  @@index([normalizedEmail, status])
+  @@index([slotHoldExpiresAt, status])
+}
+
+model PaymentAttempt {
+  id                     String            @id @default(cuid())
+  registrationId         String
+  registration           Registration      @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  screenshotObjectKey    String            @unique
+  screenshotSha256       String            @unique
+  extractedAmountRupees  Int?
+  extractedTransactionId String?           @unique
+  extractedReferenceCode String?
+  extractedPayee         String?
+  extractionConfidence   Float?
+  status                 PaymentStatus     @default(UPLOADED)
+  uploadedAt             DateTime          @default(now())
+  decisions              VerificationLog[]
+
+  @@index([registrationId, status])
+}
+
+model VerificationLog {
+  id               String          @id @default(cuid())
+  registrationId   String
+  registration     Registration    @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  paymentAttemptId String?
+  paymentAttempt   PaymentAttempt? @relation(fields: [paymentAttemptId], references: [id], onDelete: SetNull)
+  decision         Decision
+  confidence       Float?
+  actorAdminId     String?
+  actorAdmin       AdminUser?      @relation(fields: [actorAdminId], references: [id], onDelete: SetNull)
+  reason           String?
+  rawModelResponse Json?
+  createdAt        DateTime        @default(now())
+
+  @@index([registrationId, createdAt])
+}
+
+model Ticket {
+  id             String       @id @default(cuid())
+  registrationId String       @unique
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Restrict)
+  tokenVersion   Int          @default(1)
+  checkedInAt    DateTime?
+  checkedInById  String?
+  checkedInBy    AdminUser?   @relation("CheckedInBy", fields: [checkedInById], references: [id], onDelete: SetNull)
+  checkInLogs    CheckInLog[]
+  issuedAt       DateTime     @default(now())
+}
+
+model CheckInLog {
+  id        String     @id @default(cuid())
+  ticketId  String
+  ticket    Ticket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  adminId   String?
+  admin     AdminUser? @relation("CheckInActor", fields: [adminId], references: [id], onDelete: SetNull)
+  outcome   String
+  createdAt DateTime   @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+model AdminUser {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  role             AdminRole         @default(STAFF)
+  decisions        VerificationLog[]
+  checkedInTickets Ticket[]          @relation("CheckedInBy")
+  checkInLogs      CheckInLog[]      @relation("CheckInActor")
+  createdAt        DateTime          @default(now())
+}

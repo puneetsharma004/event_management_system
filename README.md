@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Govind Events
 
-## Getting Started
+Temple event registration built with Next.js, PostgreSQL/Prisma, UPI payment screenshots, AI-assisted extraction, staff review, secure QR tickets, and check-in.
 
-First, run the development server:
+## Current foundation
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Public event list, event detail, one-person registration, and dynamic UPI QR flow
+- Staff dashboard, ticket lookup entry point, and check-in interface
+- Production-oriented Prisma schema with payment attempts, signed tickets, review history, and check-in audit records
+- Ticket HMAC utilities and UPI URI construction
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The screens intentionally use demo events until PostgreSQL is configured. A payment screenshot is **never** enough proof on its own: the AI extracts evidence, and anything uncertain, duplicate, or mismatched goes to staff review.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Copy `.env.example` to `.env` and set `DATABASE_URL` and `TICKET_HMAC_SECRET`.
+2. Create a PostgreSQL database, then run `npm run db:migrate` and `npm run db:generate`.
+3. Run `npm run dev`, then open `http://localhost:3000`.
 
-## Learn More
+## Next implementation slice
 
-To learn more about Next.js, take a look at the following resources:
+1. Add Prisma client, event seed data, and API routes with conditional capacity reservations.
+2. Add private object-storage uploads, SHA-256 duplicate detection, and Gemini structured extraction.
+3. Build staff approval/rejection controls and ticket email delivery.
+4. Add email-link authentication, QR camera scanning, rate limits, and the expiry job.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Payment safety rule
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The server decides the verdict, not Gemini. It compares the extracted amount and transaction ID/reference against the registration, prevents duplicate screenshot/UTR use, and keeps every decision in `VerificationLog`.

@@ -1,26 +1,140 @@
 @import "tailwindcss";
 
+@theme {
+  --color-surface-bright: #fff8f5;
+  --color-tertiary-container: #42413c;
+  --color-surface-container-lowest: #ffffff;
+  --color-primary-fixed-dim: #ffb3b5;
+  --color-on-error: #ffffff;
+  --color-on-secondary-fixed-variant: #584400;
+  --color-surface-container-highest: #e9e1dc;
+  --color-on-primary-fixed: #40000c;
+  --color-tertiary-fixed-dim: #c9c6bf;
+  --color-on-surface-variant: #564242;
+  --color-on-surface: #1e1b18;
+  --color-primary-fixed: #ffdada;
+  --color-on-tertiary: #ffffff;
+  --color-on-primary-fixed-variant: #822530;
+  --color-secondary: #755b00;
+  --color-on-tertiary-container: #b0ada6;
+  --color-on-secondary-fixed: #241a00;
+  --color-on-tertiary-fixed: #1c1c17;
+  --color-on-background: #1e1b18;
+  --color-background: #fff8f5;
+  --color-inverse-on-surface: #f8efea;
+  --color-surface-dim: #e1d8d4;
+  --color-secondary-fixed-dim: #ecc246;
+  --color-outline: #897172;
+  --color-surface-tint: #a13c46;
+  --color-secondary-container: #fed255;
+  --color-tertiary: #2c2b26;
+  --color-secondary-fixed: #ffe08e;
+  --color-error-container: #ffdad6;
+  --color-on-secondary: #ffffff;
+  --color-on-primary-container: #ff8b92;
+  --color-inverse-surface: #34302c;
+  --color-surface: #fff8f5;
+  --color-primary-container: #7a1f2b;
+  --color-primary: #5b0617;
+  --color-surface-container: #f5ece7;
+  --color-tertiary-fixed: #e6e2da;
+  --color-on-primary: #ffffff;
+  --color-on-error-container: #93000a;
+  --color-error: #ba1a1a;
+  --color-inverse-primary: #ffb3b5;
+  --color-surface-container-low: #fbf2ed;
+  --color-surface-container-high: #efe6e2;
+  --color-outline-variant: #dcc0c0;
+  --color-on-secondary-container: #735a00;
+  --color-on-tertiary-fixed-variant: #484741;
+  --color-surface-variant: #e9e1dc;
+
+  --radius: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-full: 9999px;
+
+  --spacing-stack-sm: 12px;
+  --spacing-base: 8px;
+  --spacing-stack-lg: 48px;
+  --spacing-stack-md: 24px;
+  --spacing-gutter: 24px;
+  --spacing-container-padding-dt: 40px;
+  --spacing-container-padding-mb: 20px;
+
+  --font-title-md: "Inter", sans-serif;
+  --font-headline-lg: "Inter", sans-serif;
+  --font-body-sm: "Inter", sans-serif;
+  --font-display-lg: "Inter", sans-serif;
+  --font-body-lg: "Inter", sans-serif;
+  --font-headline-lg-mobile: "Inter", sans-serif;
+  --font-label-caps: "Inter", sans-serif;
+
+  /* Since v4 removes fontSize arbitrary config in @theme without specifying utility, we can set custom text utilities later if needed, but often basic sizes are okay. We'll map the exact font classes in CSS if required or just use the config. In v4, we can define custom text styles directly. */
+}
+
+@layer utilities {
+  .text-title-md { font-size: 20px; line-height: 28px; font-weight: 500; }
+  .text-headline-lg { font-size: 32px; line-height: 40px; letter-spacing: -0.01em; font-weight: 600; }
+  .text-body-sm { font-size: 14px; line-height: 20px; font-weight: 400; }
+  .text-display-lg { font-size: 48px; line-height: 56px; letter-spacing: -0.02em; font-weight: 600; }
+  .text-body-lg { font-size: 16px; line-height: 24px; font-weight: 400; }
+  .text-headline-lg-mobile { font-size: 24px; line-height: 32px; font-weight: 600; }
+  .text-label-caps { font-size: 12px; line-height: 16px; letter-spacing: 0.05em; font-weight: 600; }
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-background);
+  --foreground: var(--color-on-background);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { 
+  margin: 0; 
+  min-width: 320px; 
+  background: var(--background); 
+  color: var(--foreground); 
+  font-family: var(--font-body-lg); 
+}
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+.app-shell { background: radial-gradient(circle at 100% 0, rgb(255 226 219 / 42%), transparent 30rem), var(--color-background); }
+.paper-card { border: 1px solid rgb(201 162 39 / 24%); background: var(--color-surface); box-shadow: 0 4px 20px rgb(122 31 43 / 4%); }
+.gold-rule { border-color: rgb(201 162 39 / 35%); }
+.focus-ring:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 3px rgb(122 31 43 / 10%); outline: none; }
+.image-wash { background: linear-gradient(180deg, rgb(30 10 6 / 8%), rgb(30 10 6 / 70%)); }
+
+/* Ticket Styles */
+.ticket-shape {
+  position: relative;
+  background: var(--color-surface-container-lowest);
+  border-radius: 16px;
+  box-shadow: 0px 4px 20px rgba(122, 31, 43, 0.04);
+  overflow: hidden;
+}
+.ticket-notch-left, .ticket-notch-right {
+  position: absolute;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  background-color: var(--color-surface-container-low);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  box-shadow: inset 0px 4px 20px rgba(122, 31, 43, 0.04);
+  z-index: 10;
+}
+.ticket-notch-left { left: -15px; }
+.ticket-notch-right { right: -15px; }
+.ticket-divider {
+  border-top: 1px dashed rgba(201, 162, 39, 0.3);
+  margin: 0 16px;
+  position: relative;
+  z-index: 1;
+}
+.ticket-bg-pattern {
+  background-image: radial-gradient(rgba(122, 31, 43, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
